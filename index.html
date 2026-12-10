@@ -24,7 +24,7 @@
   <nav class="nav-tabs">
     <button class="nav-tab active" onclick="switchTab('daily',this)">🏋️ Тренировка</button>
     <button class="nav-tab" onclick="switchTab('calendar',this)">🗓️ Календарь</button>
-    <button class="nav-tab" onclick="switchTab('programs',this)">📋 Программы</button>
+    <button class="nav-tab" onclick="switchTab('programs',this)">📋 Шаблоны</button>
     <button class="nav-tab" onclick="switchTab('stats',this)">📊 Прогресс</button>
   </nav>
 
@@ -33,13 +33,19 @@
     <div class="card">
       <div class="date-bar">
         <button onclick="changeDate(-1)">← Вчера</button>
-        <input type="date" id="currentDate" onchange="onDateChange()">
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="date" id="currentDate" onchange="onDateChange()">
+          <button onclick="goToday()" style="padding:4px 8px;font-size:.8rem">Сегодня</button>
+        </div>
         <button onclick="changeDate(1)">Завтра →</button>
       </div>
 
       <div class="schedule-hint">
         <span id="dayScheduleText">📅 План дня: загрузка...</span>
-        <button id="repeatBtn" class="no-print" style="font-size:.8rem;padding:5px 10px" onclick="repeatLastWorkout()">⚡ Повторить прошлую</button>
+        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="fillTplBtn" class="primary" style="font-size:.82rem;padding:6px 10px" onclick="fillFromTemplate()">📋 Заполнить по шаблону</button>
+          <button id="repeatBtn" style="font-size:.82rem;padding:6px 10px" onclick="repeatLastWorkout()">⚡ Как в прошлый раз</button>
+        </div>
       </div>
 
       <div class="workout-modes no-print">
@@ -65,7 +71,8 @@
         <div class="input-group">
           <input type="text" id="kettleName" class="grow" placeholder="Упражнение с гирей...">
           <input type="number" step="0.5" id="kettleWeight" class="small-in" placeholder="Вес (кг)" value="16">
-          <input type="text" id="kettleSets" class="small-in" placeholder="4x12" onkeypress="if(event.key==='Enter')addWorkoutItem()">
+          <input type="number" id="kettleSetsCount" class="tiny-in" placeholder="Подх." value="4" min="1" max="15" title="Количество подходов">
+          <input type="text" id="kettleReps" class="small-in" placeholder="Повт (12)" value="12" onkeypress="if(event.key==='Enter')addWorkoutItem()">
           <button class="primary" onclick="addWorkoutItem()">Добавить</button>
         </div>
       </div>
@@ -82,7 +89,8 @@
             <option value="Фиолетовая">Фиолетовая</option>
             <option value="Зелёная">Зелёная</option>
           </select>
-          <input type="text" id="bandSets" class="small-in" placeholder="5x10" onkeypress="if(event.key==='Enter')addWorkoutItem()">
+          <input type="number" id="bandSetsCount" class="tiny-in" placeholder="Подх." value="4" min="1" max="15" title="Количество подходов">
+          <input type="text" id="bandReps" class="small-in" placeholder="Повт (15)" value="15" onkeypress="if(event.key==='Enter')addWorkoutItem()">
           <button class="primary" onclick="addWorkoutItem()">Добавить</button>
         </div>
       </div>
@@ -110,30 +118,42 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 3: ПРОГРАММЫ И ШАБЛОНЫ -->
+  <!-- ВКЛАДКА 3: ШАБЛОНЫ ТРЕНИРОВОК -->
   <section id="tab-programs" class="tab-content hidden">
     <div class="card">
       <div class="section-title">📅 Моё недельное расписание</div>
       <p style="font-size:.92rem;color:var(--text-muted)">
-        <b>Пн / Ср / Пт:</b> 🏃 Бег &nbsp;|&nbsp; <b>Вт / Чт:</b> 🏋️ Силовая (Гиря или Эспандер) &nbsp;|&nbsp; <b>Сб / Вс:</b> 🌿 Отдых / Восстановление
+        <b>Пн / Ср / Пт:</b> 🏃 Бег &nbsp;|&nbsp; <b>Вт / Чт:</b> 🏋️ Силовая (Гиря или Эспандер) &nbsp;|&nbsp; <b>Сб / Вс:</b> 🌿 Отдых
       </p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
       <div class="card">
-        <div class="section-title">🟠 База упражнений: Гиря</div>
+        <div class="section-title">🟠 Шаблон тренировки: Гиря</div>
         <div class="input-group">
-          <input type="text" id="newKettleEx" class="grow" placeholder="Добавить упражнение..." onkeypress="if(event.key==='Enter')addPreset('kettle')">
-          <button class="primary" onclick="addPreset('kettle')">+</button>
+          <input type="text" id="tplKettleName" class="grow" placeholder="Упражнение...">
+          <input type="number" step="0.5" id="tplKettleWeight" class="tiny-in" placeholder="Кг" value="16">
+          <input type="number" id="tplKettleSets" class="tiny-in" placeholder="Подх" value="4">
+          <input type="text" id="tplKettleReps" class="tiny-in" placeholder="Повт" value="12">
+          <button class="primary" onclick="addTemplateItem('kettle')">+</button>
         </div>
-        <ul class="entry-list" id="kettlePresetList"></ul>
+        <ul class="entry-list" id="kettleTemplateList"></ul>
       </div>
+
       <div class="card">
-        <div class="section-title">🟢 База упражнений: Эспандер</div>
+        <div class="section-title">🟢 Шаблон тренировки: Эспандер</div>
         <div class="input-group">
-          <input type="text" id="newBandEx" class="grow" placeholder="Добавить упражнение..." onkeypress="if(event.key==='Enter')addPreset('band')">
-          <button class="primary" onclick="addPreset('band')">+</button>
+          <input type="text" id="tplBandName" class="grow" placeholder="Упражнение...">
+          <select id="tplBandColor" style="padding:8px">
+            <option value="Жёлтая">Жёлтая</option>
+            <option value="Красная">Красная</option>
+            <option value="Чёрная" selected>Чёрная</option>
+            <option value="Фиолетовая">Фиолетовая</option>
+          </select>
+          <input type="number" id="tplBandSets" class="tiny-in" placeholder="Подх" value="4">
+          <input type="text" id="tplBandReps" class="tiny-in" placeholder="Повт" value="15">
+          <button class="primary" onclick="addTemplateItem('band')">+</button>
         </div>
-        <ul class="entry-list" id="bandPresetList"></ul>
+        <ul class="entry-list" id="bandTemplateList"></ul>
       </div>
     </div>
   </section>
