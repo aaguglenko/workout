@@ -10,7 +10,7 @@ let data = JSON.parse(localStorage.getItem('my_workout_data')) || {
 };
 
 const sbConfig = {
-  url: 'https://supabase.co',
+  url: 'https://viqdjiqivjgshukmwkbx.supabase.co',
   key: 'sb_publishable_1t5JNEtZ7JuohIaGxdHLqQ_68nsylPT'
 };
 
