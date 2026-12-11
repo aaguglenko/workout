@@ -2,13 +2,13 @@
   --bg: #f7f5f0; --surface: #ffffff; --text: #2c2b29; --text-muted: #7a766e;
   --border: #e2ddd3; --accent: #3d5a80; --accent-light: #e8eef5;
   --success: #2a9d8f; --warning: #e76f51; --dot-color: #dcd7cd;
-  --run: #2a9d8f; --kettle: #e76f51; --band: #3d5a80; --gym: #7c3aed;
+  --run: #2a9d8f; --kettle: #e76f51; --band: #3d5a80; --gym: #7c3aed; --yoga: #0891b2;
 }
 [data-theme="dark"] {
   --bg: #18181b; --surface: #242429; --text: #e4e4e7; --text-muted: #9ca3af;
   --border: #383842; --accent: #60a5fa; --accent-light: #1e293b;
   --success: #34d399; --warning: #fb923c; --dot-color: #2e2e36;
-  --run: #34d399; --kettle: #fb923c; --band: #60a5fa; --gym: #a78bfa;
+  --run: #34d399; --kettle: #fb923c; --band: #60a5fa; --gym: #a78bfa; --yoga: #22d3ee;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -42,15 +42,14 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .date-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; background: var(--accent-light); padding: 10px 14px; border-radius: 8px; }
 .date-bar input[type="date"] { background: transparent; border: none; color: var(--text); font-weight: 700; font-size: 1rem; font-family: inherit; }
-.date-center { display: flex; align-items: center; gap: 6px; justify-content: center; flex-wrap: wrap; }
-.today-btn { padding: 4px 8px; font-size: .8rem; background: var(--surface); }
 .schedule-hint { font-size: .88rem; color: var(--text-muted); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .workout-modes { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-.mode-btn { flex: 1; min-width: 85px; padding: 10px 8px; font-weight: 700; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: .88rem; }
+.mode-btn { flex: 1; min-width: 90px; padding: 10px 8px; font-weight: 700; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: .88rem; }
 .mode-btn.active[data-mode="run"] { background: var(--run); color: #fff; border-color: var(--run); }
 .mode-btn.active[data-mode="kettle"] { background: var(--kettle); color: #fff; border-color: var(--kettle); }
 .mode-btn.active[data-mode="band"] { background: var(--band); color: #fff; border-color: var(--band); }
 .mode-btn.active[data-mode="gym"] { background: var(--gym); color: #fff; border-color: var(--gym); }
+.mode-btn.active[data-mode="yoga"] { background: var(--yoga); color: #fff; border-color: var(--yoga); }
 .input-group { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
 input[type="text"], input[type="number"], input[type="date"], select {
   padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
@@ -84,6 +83,7 @@ input[type="text"], input[type="number"], input[type="date"], select {
 .bg-kettle { background: var(--kettle); }
 .bg-band { background: var(--band); }
 .bg-gym { background: var(--gym); }
+.bg-yoga { background: var(--yoga); }
 .icon-btn { padding: 4px 8px; font-size: .85rem; border: none; background: transparent; color: var(--text-muted); }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
 .cal-head { font-size: .8rem; font-weight: 700; color: var(--text-muted); padding: 4px; }
@@ -108,10 +108,9 @@ textarea { width: 100%; min-height: 80px; padding: 10px; border: 1px solid var(-
 @media (max-width: 600px) {
   .container { padding: 10px; }
   header { padding: 12px; }
-  .date-bar { padding: 8px 10px; gap: 6px; }
-  .date-bar button { padding: 6px 10px; }
-  .date-bar input[type="date"] { font-size: .92rem; padding: 4px; max-width: 132px; }
-  .nav-word { display: none; }
+  .date-bar { padding: 8px 10px; }
+  .date-bar button { padding: 6px 10px; font-size: .85rem; }
+  .date-bar input[type="date"] { font-size: .95rem; max-width: 135px; text-align: center; }
   .nav-tabs { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); margin: 0; padding: 6px 4px; z-index: 100; border-radius: 0; gap: 2px; }
   .nav-tab { padding: 8px 2px; font-size: .74rem; border: none; }
   .cal-day { min-height: 52px; font-size: .78rem; }
