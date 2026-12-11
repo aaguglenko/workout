@@ -4,8 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Тренировки">
+<meta name="theme-color" content="#3d5a80">
 <title>Дневник тренировок</title>
-<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="container">
@@ -17,6 +24,7 @@
       <button onclick="exportBackup()" title="Скачать архив">💾</button>
       <button onclick="document.getElementById('importFile').click()" title="Загрузить архив">📂</button>
       <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
+      <button onclick="downloadIconPNG()" title="Скачать иконку PNG для iPhone">🎨</button>
       <button onclick="window.print()">🖨️ PDF</button>
     </div>
   </header>
@@ -25,7 +33,7 @@
     <button class="nav-tab active" onclick="switchTab('daily',this)">🏋️ Тренировка</button>
     <button class="nav-tab" onclick="switchTab('calendar',this)">🗓️ Календарь</button>
     <button class="nav-tab" onclick="switchTab('programs',this)">📋 Шаблоны</button>
-    <button class="nav-tab" onclick="switchTab('stats',this)">📊 Прогресс</button>
+    <button class="nav-tab" onclick="switchTab('stats',this)">📊 Отчёты</button>
   </nav>
 
   <!-- ВКЛАДКА 1: ДЕНЬ ТРЕНИРОВКИ -->
@@ -42,8 +50,9 @@
 
       <div class="schedule-hint">
         <span id="dayScheduleText">📅 План дня: загрузка...</span>
-        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="fillTplBtn" class="primary" style="font-size:.82rem;padding:6px 10px" onclick="fillFromTemplate()">📋 Заполнить по шаблону</button>
+        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select id="dailyTplSelect" style="padding:5px 8px;font-size:.82rem;max-width:190px"></select>
+          <button class="primary" style="font-size:.82rem;padding:6px 10px" onclick="fillFromSelectedTemplate()">📋 Заполнить</button>
           <button id="repeatBtn" style="font-size:.82rem;padding:6px 10px" onclick="repeatLastWorkout()">⚡ Как в прошлый раз</button>
         </div>
       </div>
@@ -52,6 +61,7 @@
         <button class="mode-btn active" data-mode="run" onclick="setMode('run')">🏃 Бег</button>
         <button class="mode-btn" data-mode="kettle" onclick="setMode('kettle')">🟠 Гиря</button>
         <button class="mode-btn" data-mode="band" onclick="setMode('band')">🟢 Эспандер</button>
+        <button class="mode-btn" data-mode="gym" onclick="setMode('gym')">🏋️ Зал</button>
       </div>
 
       <!-- ФОРМА: БЕГ -->
@@ -60,7 +70,8 @@
           <input type="number" step="0.01" id="runDist" class="small-in" placeholder="Км (5.5)">
           <input type="text" id="runTime" class="small-in" placeholder="Время 30:00">
           <input type="number" id="runPulse" class="small-in" placeholder="Пульс">
-          <input type="text" id="runNote" class="grow" placeholder="Темп, трасса, самочувствие..." onkeypress="if(event.key==='Enter')addWorkoutItem()">
+          <input type="number" id="runCadence" class="small-in" placeholder="Каденс">
+          <input type="text" id="runNote" class="grow" placeholder="Трасса, самочувствие..." onkeypress="if(event.key==='Enter')addWorkoutItem()">
           <button class="primary" onclick="addWorkoutItem()">Добавить</button>
         </div>
       </div>
@@ -71,7 +82,7 @@
         <div class="input-group">
           <input type="text" id="kettleName" class="grow" placeholder="Упражнение с гирей...">
           <input type="number" step="0.5" id="kettleWeight" class="small-in" placeholder="Вес (кг)" value="16">
-          <input type="number" id="kettleSetsCount" class="tiny-in" placeholder="Подх." value="4" min="1" max="15" title="Количество подходов">
+          <input type="number" id="kettleSetsCount" class="tiny-in" placeholder="Подх." value="4" min="1" max="15">
           <input type="text" id="kettleReps" class="small-in" placeholder="Повт (12)" value="12" onkeypress="if(event.key==='Enter')addWorkoutItem()">
           <button class="primary" onclick="addWorkoutItem()">Добавить</button>
         </div>
@@ -89,8 +100,20 @@
             <option value="Фиолетовая">Фиолетовая</option>
             <option value="Зелёная">Зелёная</option>
           </select>
-          <input type="number" id="bandSetsCount" class="tiny-in" placeholder="Подх." value="4" min="1" max="15" title="Количество подходов">
+          <input type="number" id="bandSetsCount" class="tiny-in" placeholder="Подх." value="4" min="1" max="15">
           <input type="text" id="bandReps" class="small-in" placeholder="Повт (15)" value="15" onkeypress="if(event.key==='Enter')addWorkoutItem()">
+          <button class="primary" onclick="addWorkoutItem()">Добавить</button>
+        </div>
+      </div>
+
+      <!-- ФОРМА: ЗАЛ (GYM) -->
+      <div id="form-gym" class="hidden no-print">
+        <div class="preset-chips" id="gymChips"></div>
+        <div class="input-group">
+          <input type="text" id="gymName" class="grow" placeholder="Упражнение в зале (Жим лёжа, Присед...)">
+          <input type="number" step="0.5" id="gymWeight" class="small-in" placeholder="Баз. вес кг" value="50">
+          <input type="number" id="gymSetsCount" class="tiny-in" placeholder="Подх." value="4" min="1" max="15">
+          <input type="text" id="gymReps" class="small-in" placeholder="Повт (10)" value="10" onkeypress="if(event.key==='Enter')addWorkoutItem()">
           <button class="primary" onclick="addWorkoutItem()">Добавить</button>
         </div>
       </div>
@@ -108,76 +131,87 @@
     <div class="card">
       <div class="section-title">
         <span>🗓️ Календарь тренировок (<span id="calMonthTitle"></span>)</span>
-        <div style="display:flex;gap:10px;font-size:.8rem;font-weight:500">
+        <div style="display:flex;gap:10px;font-size:.8rem;font-weight:500;flex-wrap:wrap">
           <span><span class="dot bg-run" style="display:inline-block"></span> Бег</span>
           <span><span class="dot bg-kettle" style="display:inline-block"></span> Гиря</span>
           <span><span class="dot bg-band" style="display:inline-block"></span> Эспандер</span>
+          <span><span class="dot bg-gym" style="display:inline-block"></span> Зал</span>
         </div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
     </div>
   </section>
 
-  <!-- ВКЛАДКА 3: ШАБЛОНЫ ТРЕНИРОВОК -->
+  <!-- ВКЛАДКА 3: КОНСТРУКТОР ШАБЛОНОВ -->
   <section id="tab-programs" class="tab-content hidden">
     <div class="card">
-      <div class="section-title">📅 Моё недельное расписание</div>
-      <p style="font-size:.92rem;color:var(--text-muted)">
-        <b>Пн / Ср / Пт:</b> 🏃 Бег &nbsp;|&nbsp; <b>Вт / Чт:</b> 🏋️ Силовая (Гиря или Эспандер) &nbsp;|&nbsp; <b>Сб / Вс:</b> 🌿 Отдых
-      </p>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
-      <div class="card">
-        <div class="section-title">🟠 Шаблон тренировки: Гиря</div>
-        <div class="input-group">
-          <input type="text" id="tplKettleName" class="grow" placeholder="Упражнение...">
-          <input type="number" step="0.5" id="tplKettleWeight" class="tiny-in" placeholder="Кг" value="16">
-          <input type="number" id="tplKettleSets" class="tiny-in" placeholder="Подх" value="4">
-          <input type="text" id="tplKettleReps" class="tiny-in" placeholder="Повт" value="12">
-          <button class="primary" onclick="addTemplateItem('kettle')">+</button>
-        </div>
-        <ul class="entry-list" id="kettleTemplateList"></ul>
+      <div class="section-title">➕ Создать новый шаблон тренировки</div>
+      <div class="input-group" style="margin-bottom:0">
+        <select id="newTplMode">
+          <option value="run">🏃 Бег</option>
+          <option value="kettle">🟠 Гиря</option>
+          <option value="band">🟢 Эспандер</option>
+          <option value="gym" selected>🏋️ Зал (Gym)</option>
+        </select>
+        <input type="text" id="newTplTitle" class="grow" placeholder="Название шаблона (напр. Зал: Верх, Гиря: База, Бег 5км)..." onkeypress="if(event.key==='Enter')createTemplate()">
+        <button class="primary" onclick="createTemplate()">Создать шаблон</button>
       </div>
+    </div>
 
-      <div class="card">
-        <div class="section-title">🟢 Шаблон тренировки: Эспандер</div>
-        <div class="input-group">
-          <input type="text" id="tplBandName" class="grow" placeholder="Упражнение...">
-          <select id="tplBandColor" style="padding:8px">
-            <option value="Жёлтая">Жёлтая</option>
-            <option value="Красная">Красная</option>
-            <option value="Чёрная" selected>Чёрная</option>
-            <option value="Фиолетовая">Фиолетовая</option>
-          </select>
-          <input type="number" id="tplBandSets" class="tiny-in" placeholder="Подх" value="4">
-          <input type="text" id="tplBandReps" class="tiny-in" placeholder="Повт" value="15">
-          <button class="primary" onclick="addTemplateItem('band')">+</button>
-        </div>
-        <ul class="entry-list" id="bandTemplateList"></ul>
-      </div>
-    </div>
+    <div id="customTemplatesGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px"></div>
   </section>
 
-  <!-- ВКЛАДКА 4: СТАТИСТИКА -->
+  <!-- ВКЛАДКА 4: ОТЧЁТНОСТЬ И ПРОГРЕСС -->
   <section id="tab-stats" class="tab-content hidden">
     <div class="card">
-      <div class="section-title">📊 Сводка за выбранный месяц (<span id="statsMonthTitle"></span>)</div>
-      <div class="stats-grid">
-        <div class="stat-box"><div class="stat-num" id="stMonthKm" style="color:var(--run)">0 км</div><div class="stat-label">Бег за месяц</div></div>
-        <div class="stat-box"><div class="stat-num" id="stWeekKm" style="color:var(--run)">0 км</div><div class="stat-label">Бег за эту неделю</div></div>
-        <div class="stat-box"><div class="stat-num" id="stAvgPace">—</div><div class="stat-label">Средний темп</div></div>
-        <div class="stat-box"><div class="stat-num" id="stStrengthDays" style="color:var(--kettle)">0</div><div class="stat-label">Силовых за месяц</div></div>
+      <div class="section-title">
+        <span>📊 Отчётность за период</span>
+        <button class="no-print" style="font-size:.82rem;padding:6px 10px" onclick="exportReportCSV()">📥 Скачать CSV</button>
       </div>
-      <div class="section-title" style="margin-top:10px">🏆 Всего за всё время</div>
-      <div class="stats-grid">
-        <div class="stat-box"><div class="stat-num" id="stTotalWorkouts">0</div><div class="stat-label">Тренировочных дней</div></div>
-        <div class="stat-box"><div class="stat-num" id="stTotalKm">0 км</div><div class="stat-label">Общий километраж</div></div>
-        <div class="stat-box"><div class="stat-num" id="stKettleCount" style="color:var(--kettle)">0</div><div class="stat-label">Дней с гирей</div></div>
-        <div class="stat-box"><div class="stat-num" id="stBandCount" style="color:var(--band)">0</div><div class="stat-label">Дней с эспандером</div></div>
+
+      <div class="input-group no-print" style="align-items:center">
+        <select id="repPreset" onchange="applyReportPreset()">
+          <option value="month" selected>Текущий месяц</option>
+          <option value="week">Текущая неделя</option>
+          <option value="30d">Последние 30 дней</option>
+          <option value="all">За всё время</option>
+          <option value="custom">Свой период</option>
+        </select>
+        <input type="date" id="repFrom" onchange="document.getElementById('repPreset').value='custom';renderStats()">
+        <span>—</span>
+        <input type="date" id="repTo" onchange="document.getElementById('repPreset').value='custom';renderStats()">
+        <select id="repModeFilter" onchange="renderStats()">
+          <option value="all">Все активности</option>
+          <option value="run">🏃 Только бег</option>
+          <option value="kettle">🟠 Только гиря</option>
+          <option value="band">🟢 Только эспандер</option>
+          <option value="gym">🏋️ Только зал</option>
+        </select>
       </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="stDaysCount">0</div><div class="stat-label">Тренировочных дней</div></div>
+        <div class="stat-box"><div class="stat-num" id="stPeriodKm" style="color:var(--run)">0 км</div><div class="stat-label">Километраж бега</div></div>
+        <div class="stat-box"><div class="stat-num" id="stAvgSpeed" style="color:var(--run)">—</div><div class="stat-label">Ср. скорость / каденс</div></div>
+        <div class="stat-box"><div class="stat-num" id="stTonnage" style="color:var(--gym)">0 кг</div><div class="stat-label">Тоннаж (Зал + Гиря)</div></div>
+        <div class="stat-box"><div class="stat-num" id="stDoneSets" style="color:var(--success)">0</div><div class="stat-label">Выполнено подходов</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📈 Прогресс по упражнениям за период</div>
+      <div style="overflow-x:auto">
+        <table class="rep-table" id="repExerciseTable"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📝 Детальный журнал тренировок</div>
+      <div id="repLogList"></div>
     </div>
   </section>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
+
