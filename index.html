@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div class="container">
@@ -47,7 +47,7 @@
 
       <div class="schedule-hint">
         <span id="dayScheduleText">📅 План дня: загрузка...</span>
-        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <div id="tplControls" class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <select id="dailyTplSelect" style="padding:5px 8px;font-size:.82rem;max-width:190px"></select>
           <button class="primary" style="font-size:.82rem;padding:6px 10px" onclick="fillFromSelectedTemplate()">📋 Заполнить</button>
           <button id="repeatBtn" style="font-size:.82rem;padding:6px 10px" onclick="repeatLastWorkout()">⚡ Как в прошлый раз</button>
@@ -59,6 +59,7 @@
         <button class="mode-btn" data-mode="kettle" onclick="setMode('kettle')">🟠 Гиря</button>
         <button class="mode-btn" data-mode="band" onclick="setMode('band')">🟢 Эспандер</button>
         <button class="mode-btn" data-mode="gym" onclick="setMode('gym')">🏋️ Зал</button>
+        <button class="mode-btn" data-mode="yoga" onclick="setMode('yoga')">🧘 Йога / МФР</button>
       </div>
 
       <!-- ФОРМА: БЕГ -->
@@ -114,6 +115,19 @@
         </div>
       </div>
 
+      <!-- ФОРМА: ЙОГА / МФР -->
+      <div id="form-yoga" class="hidden no-print">
+        <div class="input-group">
+          <select id="yogaType" class="grow">
+            <option value="🧘 Йога">🧘 Йога</option>
+            <option value="🪵 МФР-ролл">🪵 МФР-ролл</option>
+            <option value="🤸 Растяжка">🤸 Растяжка</option>
+          </select>
+          <input type="number" id="yogaMin" class="small-in" placeholder="Мин" value="20" onkeypress="if(event.key==='Enter')addWorkoutItem()">
+          <button class="primary" onclick="addWorkoutItem()">Добавить</button>
+        </div>
+      </div>
+
       <ul class="entry-list" id="workoutList"></ul>
 
       <div style="margin-top:16px">
@@ -132,6 +146,7 @@
           <span><span class="dot bg-kettle" style="display:inline-block"></span> Гиря</span>
           <span><span class="dot bg-band" style="display:inline-block"></span> Эспандер</span>
           <span><span class="dot bg-gym" style="display:inline-block"></span> Зал</span>
+          <span><span class="dot bg-yoga" style="display:inline-block"></span> Йога/МФР</span>
         </div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
@@ -182,6 +197,7 @@
           <option value="kettle">🟠 Только гиря</option>
           <option value="band">🟢 Только эспандер</option>
           <option value="gym">🏋️ Только зал</option>
+          <option value="yoga">🧘 Только Йога / МФР</option>
         </select>
       </div>
 
@@ -191,6 +207,7 @@
         <div class="stat-box"><div class="stat-num" id="stAvgSpeed" style="color:var(--run)">—</div><div class="stat-label">Ср. скорость / каденс</div></div>
         <div class="stat-box"><div class="stat-num" id="stTonnage" style="color:var(--gym)">0 кг</div><div class="stat-label">Тоннаж (Зал + Гиря)</div></div>
         <div class="stat-box"><div class="stat-num" id="stDoneSets" style="color:var(--success)">0</div><div class="stat-label">Выполнено подходов</div></div>
+        <div class="stat-box"><div class="stat-num" id="stYogaMin" style="color:var(--yoga)">0 мин</div><div class="stat-label">Йога / МФР</div></div>
       </div>
     </div>
 
@@ -207,6 +224,6 @@
     </div>
   </section>
 </div>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
