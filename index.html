@@ -40,12 +40,9 @@
   <section id="tab-daily" class="tab-content">
     <div class="card">
       <div class="date-bar">
-        <button onclick="changeDate(-1)" title="Вчера">← <span class="nav-word">Вчера</span></button>
-        <div class="date-center">
-          <input type="date" id="currentDate" onchange="onDateChange()">
-          <button onclick="goToday()" class="today-btn">Сегодня</button>
-        </div>
-        <button onclick="changeDate(1)" title="Завтра"><span class="nav-word">Завтра</span> →</button>
+        <button onclick="changeDate(-1)">← Вчера</button>
+        <input type="date" id="currentDate" onchange="onDateChange()">
+        <button onclick="changeDate(1)">Завтра →</button>
       </div>
 
       <div class="schedule-hint">
