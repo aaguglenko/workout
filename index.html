@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="container">
@@ -40,12 +40,12 @@
   <section id="tab-daily" class="tab-content">
     <div class="card">
       <div class="date-bar">
-        <button onclick="changeDate(-1)">← Вчера</button>
-        <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="changeDate(-1)" title="Вчера">← <span class="nav-word">Вчера</span></button>
+        <div class="date-center">
           <input type="date" id="currentDate" onchange="onDateChange()">
-          <button onclick="goToday()" style="padding:4px 8px;font-size:.8rem">Сегодня</button>
+          <button onclick="goToday()" class="today-btn">Сегодня</button>
         </div>
-        <button onclick="changeDate(1)">Завтра →</button>
+        <button onclick="changeDate(1)" title="Завтра"><span class="nav-word">Завтра</span> →</button>
       </div>
 
       <div class="schedule-hint">
@@ -87,7 +87,6 @@
           <button class="primary" onclick="addWorkoutItem()">Добавить</button>
         </div>
       </div>
-
       <!-- ФОРМА: ЭСПАНДЕР -->
       <div id="form-band" class="hidden no-print">
         <div class="preset-chips" id="bandChips"></div>
@@ -211,7 +210,6 @@
     </div>
   </section>
 </div>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
-
