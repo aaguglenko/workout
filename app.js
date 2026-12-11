@@ -105,11 +105,6 @@ function switchTab(t, b) {
   if (t === 'programs') renderTemplates();
 }
 
-function goToday() {
-  dateInput.valueAsDate = new Date();
-  onDateChange(true);
-}
-
 function changeDate(d) {
   const x = new Date(dateInput.value);
   x.setDate(x.getDate() + d);
@@ -130,7 +125,7 @@ function onDateChange(autoSwitchMode = true) {
     hintEl.innerHTML = `📅 ${days.at(dow)} — по плану <b>🏋️ Силовая (Гиря / Эспандер / Зал)</b>`;
     if (autoSwitchMode && currentMode === 'run') setMode('kettle');
   } else {
-    hintEl.innerHTML = `📅 ${days.at(dow)} — по плану <b>🌿 Отдых / Восстановление</b>`;
+    hintEl.innerHTML = `📅 ${days.at(dow)} — по плану <b>🌿 Отдых / 🧘 Йога и МФР</b>`;
   }
 
   updateDailyTemplateSelector();
@@ -145,7 +140,9 @@ function setMode(mode) {
   document.getElementById('form-kettle').classList.toggle('hidden', mode !== 'kettle');
   document.getElementById('form-band').classList.toggle('hidden', mode !== 'band');
   document.getElementById('form-gym').classList.toggle('hidden', mode !== 'gym');
-  document.getElementById('repeatBtn').style.display = mode !== 'run' ? 'inline-block' : 'none';
+  document.getElementById('form-yoga').classList.toggle('hidden', mode !== 'yoga');
+  document.getElementById('tplControls').style.display = mode === 'yoga' ? 'none' : 'flex';
+  document.getElementById('repeatBtn').style.display = (mode === 'run' || mode === 'yoga') ? 'none' : 'inline-block';
   updateDailyTemplateSelector();
 }
 
@@ -262,6 +259,16 @@ function addWorkoutItem() {
       sets: makeGymSetsArray(setsCnt, weight, reps), done: false
     });
     document.getElementById('gymName').value = '';
+  } else if (currentMode === 'yoga') {
+    const yType = document.getElementById('yogaType').value;
+    const mins = parseInt(document.getElementById('yogaMin').value) || 0;
+
+    data.workouts[k].push({
+      id: Date.now(), mode: 'yoga',
+      title: yType,
+      detail: mins > 0 ? `⏱ ${mins} мин` : '',
+      mins: mins, done: true
+    });
   }
 
   saveData();
@@ -409,7 +416,7 @@ function renderDaily() {
   list.innerHTML = '';
 
   if (!items.length) {
-    list.innerHTML = '<li style="color:var(--text-muted);text-align:center;padding:24px;">На этот день записей пока нет. Выберите шаблон сверху и нажмите <b>«📋 Заполнить»</b> или добавьте вручную.</li>';
+    list.innerHTML = '<li style="color:var(--text-muted);text-align:center;padding:24px;">На этот день записей пока нет. Выберите шаблон сверху или добавьте активность вручную.</li>';
     return;
   }
 
@@ -417,7 +424,8 @@ function renderDaily() {
     run: '<span class="badge-type bg-run">Бег</span>',
     kettle: '<span class="badge-type bg-kettle">Гиря</span>',
     band: '<span class="badge-type bg-band">Эспандер</span>',
-    gym: '<span class="badge-type bg-gym">Зал</span>'
+    gym: '<span class="badge-type bg-gym">Зал</span>',
+    yoga: '<span class="badge-type bg-yoga">Йога/МФР</span>'
   };
 
   items.forEach(x => {
@@ -660,7 +668,6 @@ function getFilteredReportRows() {
   });
   return rows;
 }
-
 function renderStats() {
   if (!document.getElementById('repFrom').value) {
     applyReportPreset();
@@ -669,7 +676,7 @@ function renderStats() {
 
   const rows = getFilteredReportRows();
   let totalKm = 0, totalSec = 0, kmWithTime = 0, cadSum = 0, cadCnt = 0;
-  let totalTonnage = 0, doneSetsTotal = 0;
+  let totalTonnage = 0, doneSetsTotal = 0, yogaMins = 0;
   const exMap = {};
 
   rows.forEach(r => {
@@ -680,6 +687,8 @@ function renderStats() {
           if (x.sec > 0) { totalSec += x.sec; kmWithTime += x.dist; }
         }
         if (x.cadence > 0) { cadSum += x.cadence; cadCnt++; }
+      } else if (x.mode === 'yoga') {
+        if (x.mins > 0) yogaMins += x.mins;
       } else {
         const key = `${x.mode}|${x.title}`;
         if (!exMap[key]) exMap[key] = { mode: x.mode, title: x.title, setsDone: 0, maxWeight: 0, lastDetail: '' };
@@ -720,6 +729,7 @@ function renderStats() {
   document.getElementById('stAvgSpeed').innerText = spd + cad;
   document.getElementById('stTonnage').innerText = `${Math.round(totalTonnage)} кг`;
   document.getElementById('stDoneSets').innerText = doneSetsTotal;
+  document.getElementById('stYogaMin').innerText = `${yogaMins} мин`;
 
   const modeNames = { kettle: '🟠 Гиря', band: '🟢 Эспандер', gym: '🏋️ Зал' };
   const exValues = Object.values(exMap);
@@ -740,7 +750,7 @@ function renderStats() {
   if (!rows.length) {
     logBox.innerHTML = '<p style="color:var(--text-muted)">Записей за выбранный период нет.</p>';
   } else {
-    const badges = { run: '🏃 Бег', kettle: '🟠 Гиря', band: '🟢 Эспандер', gym: '🏋️ Зал' };
+    const badges = { run: '🏃 Бег', kettle: '🟠 Гиря', band: '🟢 Эспандер', gym: '🏋️ Зал', yoga: '🧘 Йога/МФР' };
     logBox.innerHTML = rows.slice().reverse().map(r => {
       const itemsHtml = r.items.map(x => {
         let extra = x.detail || '';
@@ -758,7 +768,7 @@ function renderStats() {
 function exportReportCSV() {
   const rows = getFilteredReportRows();
   if (!rows.length) { alert('Нет данных за выбранный период для выгрузки.'); return; }
-  const modeNames = { run: 'Бег', kettle: 'Гиря', band: 'Эспандер', gym: 'Зал' };
+  const modeNames = { run: 'Бег', kettle: 'Гиря', band: 'Эспандер', gym: 'Зал', yoga: 'Йога / МФР' };
   let csv = '\uFEFFДата;Тип;Упражнение;Детали / Подходы;Статус\n';
 
   rows.forEach(r => {
